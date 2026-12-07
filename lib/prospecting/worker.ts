@@ -600,7 +600,9 @@ export async function sendNextCandidate(
     // vazio cai na frase padrão de sempre, e texto sem a palavra que o detector
     // reconhece é trocado pelo padrão em `rodape-de-saida.ts` — a saída não pode
     // depender da redação ter dado certo.
-    if (cfg.exit_offer === "first_message") baloes[0] = comSaida(baloes[0]!, locale, cfg.texto_da_saida);
+    if (cfg.exit_offer === "first_message" && !cfg.omitir_saida) {
+      baloes[0] = comSaida(baloes[0]!, locale, cfg.texto_da_saida);
+    }
     // A MÍDIA VAI JUNTO DA PRIMEIRA BOLHA — e é a MESMA mensagem física, não uma
     // segunda logo antes dela. Três razões, todas medidas no caminho que já
     // existe:

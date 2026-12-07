@@ -72,6 +72,7 @@ export const SQL_CONTAR_ENVIO_AUTOMATICO = `
        and c.organization_id = p.organization_id
        and c.id = p.campaign_id
        and c.config->>'exit_offer' = 'second_message'
+       and not coalesce((c.config->>'omitir_saida')::boolean, false)
     returning p.id as candidato_id,
               p.campaign_id as campanha_id,
               p.exit_offered_at,
