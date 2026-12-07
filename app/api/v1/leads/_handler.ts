@@ -1904,6 +1904,14 @@ export async function moveLeadHandler(
       requestId: ctx.requestId,
     });
   }
+  if (!mesmaEtapa && stage.is_lost) {
+    const { fecharConversasAoPerder } = await import("@/lib/leads/fechar-conversas-ao-perder");
+    await fecharConversasAoPerder(createAdminClient(), {
+      organizationId: lead.organization_id,
+      contactId: lead.contact_id,
+      nowIso,
+    });
+  }
 
   const a = actorAuditPayload(ctx.actor);
   await createAdminClient()

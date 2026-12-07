@@ -496,5 +496,13 @@ export async function sincronizaEstagioDoAgente(
     });
   }
 
+  if (etapaDeDestino?.is_lost) {
+    const { fecharConversasAoPerder } = await import("@/lib/leads/fechar-conversas-ao-perder");
+    await fecharConversasAoPerder(admin, {
+      organizationId: input.organizationId,
+      contactId: input.contactId,
+    });
+  }
+
   return { moveu: true, motivo: "movido", leadId: lead.id, stageName: destino.stageName };
 }
