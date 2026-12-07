@@ -2142,6 +2142,7 @@ export function AgentForm(props: Props) {
               <FraseDoAviso
                 agentId={props.agent.id}
                 inicial={(props.agent.config ?? {}).aviso_de_handoff}
+                silenciosoInicial={(props.agent.config ?? {}).handoff_silencioso === true}
                 disabled={disabled}
               />
             )}

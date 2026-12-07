@@ -220,6 +220,8 @@ export const agentConfigSchema = z.object({
    * a leitura recusaria em silêncio.
    */
   aviso_de_handoff: z.string().max(TETO_DA_FRASE_DO_AVISO).nullable().optional(),
+  /** Quando true, passa a conversa para a fila humana sem enviar aviso ao cliente. */
+  handoff_silencioso: z.boolean().optional(),
 });
 export type AgentConfig = z.infer<typeof agentConfigSchema>;
 
