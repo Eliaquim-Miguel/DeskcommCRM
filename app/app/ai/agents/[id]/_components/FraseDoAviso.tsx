@@ -19,6 +19,8 @@ interface Props {
   agentId: string;
   /** `ai_agents.config.aviso_de_handoff` como está no banco (pode ser undefined). */
   inicial?: unknown;
+  /** `ai_agents.config.handoff_silencioso` como está no banco. */
+  silenciosoInicial?: boolean;
   disabled?: boolean;
 }
 
@@ -50,14 +52,34 @@ interface Props {
  * por dígito encheria a fila de quem só estava conferindo o texto. Sem alteração
  * o botão fica desligado — salvar o que já está gravado só gera ruído no log.
  */
-export function FraseDoAviso({ agentId, inicial, disabled }: Props) {
+export function FraseDoAviso({ agentId, inicial, silenciosoInicial = false, disabled }: Props) {
   const t = useT();
   const gravado = typeof inicial === "string" ? inicial : "";
   const [frase, setFrase] = useState(gravado);
   const [ultimoSalvo, setUltimoSalvo] = useState(gravado);
+  const [silencioso, setSilencioso] = useState(silenciosoInicial);
   const [salvando, setSalvando] = useState(false);
 
   const semAlteracao = frase.trim() === ultimoSalvo.trim();
+
+  async function alternarSilencioso(novoValor: boolean) {
+    setSalvando(true);
+    try {
+      await apiClient.patch(`/api/v1/ai/agents/${agentId}`, {
+        config: { handoff_silencioso: novoValor },
+      });
+      setSilencioso(novoValor);
+      toast.success(
+        novoValor
+          ? t("Passagem silenciosa ativada — o cliente não receberá aviso ao transferir para humano.")
+          : t("Passagem silenciosa desativada — o cliente voltará a receber o aviso de passagem."),
+      );
+    } catch (err) {
+      showApiError(err);
+    } finally {
+      setSalvando(false);
+    }
+  }
 
   async function salvar() {
     const limpa = frase.replace(/\s+/g, " ").trim();
@@ -98,6 +120,23 @@ export function FraseDoAviso({ agentId, inicial, disabled }: Props) {
           )}
         </p>
       </div>
+      <label className="flex items-start gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={silencioso}
+          onChange={(e) => void alternarSilencioso(e.target.checked)}
+          disabled={disabled || salvando}
+          className="mt-1"
+        />
+        <span>
+          {t("Passagem silenciosa (não enviar aviso ao cliente)")}
+          <span className="block text-xs text-muted-foreground">
+            {t(
+              "Move para a fila humana, pausa a IA e gera o resumo interno sem enviar nenhuma mensagem ao cliente.",
+            )}
+          </span>
+        </span>
+      </label>
       <div className="space-y-1">
         <Label htmlFor="aviso_de_handoff">{t("Frase do aviso de passagem")}</Label>
         <Input
@@ -105,7 +144,7 @@ export function FraseDoAviso({ agentId, inicial, disabled }: Props) {
           value={frase}
           onChange={(e) => setFrase(e.target.value)}
           placeholder={t("Ex.: Já chamei alguém do time — já te respondemos.")}
-          disabled={disabled || salvando}
+          disabled={disabled || salvando || silencioso}
         />
         {/* Sem `maxLength` de propósito: o teto é conferido no salvar, com a MESMA
             função do runtime. `maxLength` esconderia o excesso (o texto colado

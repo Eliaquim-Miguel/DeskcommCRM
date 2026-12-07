@@ -191,6 +191,8 @@ export interface PublishedAgentConfig {
    * aviso de passagem inválido não pode virar silêncio.
    */
   fraseDoAviso?: string | null;
+  /** Quando true, não envia aviso de passagem ao cliente ao transferir para humano. */
+  handoffSilencioso?: boolean;
   /**
    * Texto do aviso de FERIADO NACIONAL (#3877), da chave irmã
    * `filters.business_hours.notice_feriado`. `null` = não configurado, e o
@@ -344,6 +346,7 @@ function mapAgentConfigRow(r: Row): PublishedAgentConfig {
     aviso_de_handoff?: unknown;
     aviso_de_passagem?: unknown;
     handoff_notice?: unknown;
+    handoff_silencioso?: unknown;
   };
   const ragTopK =
     typeof cfg.rag_top_k === 'number' &&
@@ -427,6 +430,7 @@ function mapAgentConfigRow(r: Row): PublishedAgentConfig {
     // #3725: `null` = sem frase própria, sai o padrão do produto. A leitura
     // valida tamanho e conteúdo (ver `frase-do-aviso-configurada.ts`).
     fraseDoAviso: lerFraseDoAvisoConfigurada(r.config),
+    handoffSilencioso: cfg.handoff_silencioso === true,
     avisoDeFeriadoForaDoHorario: lerTextoDoAvisoDeFeriadoForaDoHorario(r.trigger_config),
     // `=== true` lá dentro: ausente/outro tipo é DESLIGADA (feriado = dia comum).
     naoAtenderEmFeriadoNacional: lerFechadoEmFeriadoNacional(r.trigger_config),

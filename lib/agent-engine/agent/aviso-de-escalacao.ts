@@ -109,6 +109,8 @@ export interface AvisoDeEscalacaoOpts {
    * chamador do turno: esta função não faz consulta a mais para uma frase.
    */
   fraseConfigurada?: string | null;
+  /** Quando true, omite o envio do aviso ao cliente e retorna sem tocar no canal. */
+  silencioso?: boolean;
   disclosureMode?: 'inject' | 'veto';
   sleep?: (ms: number) => Promise<void>;
   /**
@@ -137,6 +139,9 @@ export async function avisarLeadDaEscalacao(
   ids: AvisoDeEscalacaoIds,
   opts: AvisoDeEscalacaoOpts,
 ): Promise<DesfechoDoAviso> {
+  if (opts.silencioso) {
+    return { avisado: false, porque: 'handoff_silencioso' };
+  }
   let body: string;
   // O aviso sai no idioma da ORGANIZAÇÃO (ver `textoDoAviso`). Leitura que
   // falha não impede o aviso: cai no português, como antes.

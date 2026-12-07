@@ -2513,6 +2513,7 @@ export async function deteccoesDeterministicasDoAssistido(
       agentId: agent.agentId,
       // #3725: a frase do tenant, quando ele escreveu uma (`ai_agents.config`).
       fraseConfigurada: agent.fraseDoAviso ?? null,
+      ...(agent.handoffSilencioso ? { silencioso: true } : {}),
       ...(deps.knobs.disclosureMode !== undefined
         ? { disclosureMode: deps.knobs.disclosureMode }
         : {}),
@@ -3922,6 +3923,7 @@ async function executarTurnoDoAgente(
       agentId: agentConfig?.agentId ?? null,
       // #3725: a frase do tenant, quando ele escreveu uma (`ai_agents.config`).
       fraseConfigurada: agentConfig?.fraseDoAviso ?? null,
+      ...(agentConfig?.handoffSilencioso ? { silencioso: true } : {}),
       ...(deps.knobs.disclosureMode !== undefined
         ? { disclosureMode: deps.knobs.disclosureMode }
         : {}),
