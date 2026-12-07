@@ -208,6 +208,10 @@ export const PUBLIC_PATHS: RegExp[] = [
   /^\/api\/v1\/ai\/agents$/,
   /^\/api\/v1\/ai\/agents\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/versions$/i,
   /^\/api\/v1\/prospecting$/,
+  // Adição em lote JSON para campanha de prospecção via integração server-to-server
+  // (ex.: Google Apps Script). Sessão OU Bearer `dsk_...` resolvidos por
+  // `resolveAuthDual` dentro da rota; âncora `$` para nenhum sub-path nascer público.
+  /^\/api\/v1\/prospecting\/adicionar-json$/,
   /^\/api\/v1\/agenda\/tipos$/,
   // A configuração de serviços valida sessão/Bearer e papel na própria rota.
   // Só este endpoint: nenhum sub-path futuro herda a passagem pela borda.
