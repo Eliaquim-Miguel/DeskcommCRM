@@ -185,6 +185,8 @@ export const campaignConfigSchema = z
     // O padrão é `first_message`: configuração gravada antes desta chave existir segue
     // igual, sem ninguém editar nada.
     exit_offer: z.enum(["first_message", "second_message"]).default("first_message"),
+    // Quando true, omite o rodapé automático de descadastro (PARAR/BAJA/STOP) no envio.
+    omitir_saida: z.boolean().optional(),
     // DE ONDE VEM O ÂNGULO da primeira mensagem. `estrategia`: o bloco de estratégia e a
     // auditoria do site entram por cima do prompt do agente (o de sempre). `agente`: o
     // prompt do agente é a referência principal, sem ângulo de auditoria — as regras de

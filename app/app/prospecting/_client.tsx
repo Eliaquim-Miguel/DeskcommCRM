@@ -2755,6 +2755,22 @@ export function ProspectingClient() {
                             </legend>
                             <label className="flex items-start gap-2 text-sm">
                               <input
+                                type="checkbox"
+                                checked={Boolean(config.omitir_saida)}
+                                onChange={(e) => update("omitir_saida", e.target.checked)}
+                                className="mt-1"
+                              />
+                              <span>
+                                {t("Não enviar aviso automático de descadastro (PARAR/BAJA)")}
+                                <span className="block text-xs text-muted-foreground">
+                                  {t(
+                                    "Envia apenas a mensagem natural, sem o rodapé automático. Quem responder pedindo para parar continua sendo bloqueado.",
+                                  )}
+                                </span>
+                              </span>
+                            </label>
+                            <label className="flex items-start gap-2 text-sm">
+                              <input
                                 type="radio"
                                 name="prospecting-exit-offer"
                                 checked={(config.exit_offer ?? "first_message") === "first_message"}
