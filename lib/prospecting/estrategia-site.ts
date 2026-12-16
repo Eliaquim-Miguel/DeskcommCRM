@@ -709,6 +709,7 @@ export function entradasDaAbordagem(args: {
     instruction: string;
     qualification: string;
     exit_offer?: "first_message" | "second_message";
+    modo_abordagem?: "direta" | "saudacao_e_triagem";
     fonte_da_abordagem?: "estrategia" | "agente";
     usar_ficha_digital?: boolean | null;
   };
@@ -723,7 +724,8 @@ export function entradasDaAbordagem(args: {
   comContextoDaEquipe: boolean;
   semFichaDigital: boolean;
 } {
-  const soCumprimenta = (args.config.exit_offer ?? "first_message") !== "first_message";
+  const soCumprimenta = args.config.modo_abordagem === "saudacao_e_triagem" ||
+    (args.config.exit_offer ?? "first_message") !== "first_message";
   const peloAgente = args.config.fonte_da_abordagem === "agente";
   const semFichaDigital = !usaFichaDigital(args.config);
   const dados = soCumprimenta
@@ -744,6 +746,8 @@ export function entradasDaAbordagem(args: {
     soCumprimenta,
     comContextoDaEquipe,
   );
-  const instrucao = peloAgente ? `${instrucaoBase}\n${LINHA_DA_FONTE_AGENTE}` : instrucaoBase;
+  const instrucao = args.config.modo_abordagem === "saudacao_e_triagem"
+    ? "Gere somente uma saudação curta e natural no idioma da organização. Cumprimente e pergunte como a pessoa está. Não apresente oferta, nome do vendedor, preço ou proposta. Uma única linha e uma única mensagem."
+    : peloAgente ? `${instrucaoBase}\n${LINHA_DA_FONTE_AGENTE}` : instrucaoBase;
   return { instrucao, dados, comContextoDaEquipe, semFichaDigital };
 }

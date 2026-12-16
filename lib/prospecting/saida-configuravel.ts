@@ -60,8 +60,8 @@ export const SQL_CONTAR_ENVIO_AUTOMATICO = `
        set automatic_sends = p.automatic_sends + 1,
            exit_offered_at = case
              when p.exit_offered_at is null
-              and p.automatic_sends + 1 >= (case c.config->>'exit_offer'
-                                              when 'second_message' then 2 end)
+              and p.automatic_sends + 1 >= (case when c.config->>'modo_abordagem' = 'saudacao_e_triagem' then 2
+                                              when c.config->>'exit_offer' = 'second_message' then 2 end)
              then now() else p.exit_offered_at end,
            updated_at = now()
       from public.prospecting_campaigns c, antes
@@ -71,7 +71,7 @@ export const SQL_CONTAR_ENVIO_AUTOMATICO = `
        and antes.id = p.id
        and c.organization_id = p.organization_id
        and c.id = p.campaign_id
-       and c.config->>'exit_offer' = 'second_message'
+       and (c.config->>'exit_offer' = 'second_message' or c.config->>'modo_abordagem' = 'saudacao_e_triagem')
        and not coalesce((c.config->>'omitir_saida')::boolean, false)
     returning p.id as candidato_id,
               p.campaign_id as campanha_id,

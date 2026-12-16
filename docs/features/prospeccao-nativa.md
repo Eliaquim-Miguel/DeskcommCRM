@@ -125,7 +125,7 @@ A ativação separa as empresas (as desmarcadas, as sem telefone e as que já s�
 
 **A contagem do cartão vem da lista, não de um número guardado (#4947).** O "N empresas" de cada campanha é contado das linhas que estão nela: quando empresas saem — ao **Usar lista em outra campanha**, ao **Excluir desmarcadas** ou no expurgo por retenção —, o cartão cai junto, e a campanha que fica sem nenhuma aparece com 0 em vez de sumir da tela. `prospecting_campaigns.result_count` continua gravado como o resultado da busca/importação (é o que a resposta de uma importação repetida devolve), mas a tela não o lê: um número que só uma operação de escrita atualiza não pode ser a verdade de um cartão.
 
-Há uma campanha ativa por **número** (conexão de WhatsApp), até 50 tentativas em 24 horas **por número**, e intervalo mínimo de cinco minutos por número. Duas campanhas em conexões diferentes rodam ao mesmo tempo; a segunda no mesmo número é recusada com `prospecting_channel_busy` e o nome de quem ocupa a conexão (pausar a que está rodando libera o número). O teto de aquecimento (`tetoDiarioDaEsteiraFria`) e o intervalo também contam por número: a tentativa de um número não segura nem consome a cota de outro. Falhas e envios incertos consomem o limite. A janela do número, modo de teste, versão do agente, fechamento do atendimento, recusa, pausa e intervenção humana continuam ativos. Pausar interrompe novas abordagens; uma transmissão já iniciada pode concluir.
+Há uma campanha ativa por **número** (conexão de WhatsApp) — e, desde a saída 2 da #4830, um número aceita **mais de uma campanha**, desde que as janelas de horário delas **não se cruzem**: até 50 tentativas em 24 horas **por número**, e intervalo mínimo de cinco minutos por número. Duas campanhas em conexões diferentes rodam ao mesmo tempo; a segunda no mesmo número **sem janela** (roda o dia inteiro) ou com janela que se cruza com a da que já está lá é recusada com `prospecting_channel_busy` e o nome de quem ocupa a conexão (pausar a que está rodando libera o número). A que entra por janelas que não se cruzam começa **pausada** quando ainda não é a vez dela (fora do horário dela, ou com a outra ainda enviando), com o motivo no cartão e no aviso de início, e volta sozinha na abertura da janela dela; se o horário dela já está aberto e ninguém está enviando no número, ela começa andando — o número passa de uma para a outra na virada, e a comparação é feita no início (`POST /api/v1/prospecting`, `start`), contra as campanhas que estão rodando ou esperando a vez nesse número. O teto de aquecimento (`tetoDiarioDaEsteiraFria`) e o intervalo também contam por número: a tentativa de um número não segura nem consome a cota de outro, e as campanhas que dividem o número **somam** no mesmo teto. Falhas e envios incertos consomem o limite. A janela do número, modo de teste, versão do agente, fechamento do atendimento, recusa, pausa e intervenção humana continuam ativos. Pausar interrompe novas abordagens; uma transmissão já iniciada pode concluir.
 
 ### Quando a saída é oferecida
 
@@ -206,3 +206,31 @@ segue o processo próprio desse provedor.
 O export de dados do contato inclui a origem, os dados coletados e o estado da
 abordagem dos candidatos vinculados a ele, com o mesmo escopo da anonimização.
 Não inclui tokens de supressão nem autorizações internas de envio.
+
+### Saudação, apresentação e triagem
+
+Na configuração de uma campanha nova, escolha **Saudação, apresentação e triagem**.
+Selecione uma etapa aberta do mesmo funil para não interessados, diferente das
+etapas inicial e de qualificados. A IA gera uma saudação em um balão e aguarda a
+resposta. Depois envia uma apresentação comercial em um balão. Ao receber a
+resposta à apresentação, o CRM classifica o interesse e encerra o atendimento
+automático dessa conversa. Interessados vão para a etapa de qualificados e para
+a fila humana. Recusas vão para a etapa escolhida e a conversa é encerrada.
+Respostas inconclusivas ou falhas de classificação vão para revisão humana.
+Mensagens automáticas reconhecidas mantêm a conversa aguardando. O modo não
+envia retomadas automáticas de follow-up. A opção de descadastro continua sendo
+respeitada. A classificação depende do modelo e pode precisar de revisão.
+A campanha direta continua sendo o padrão.
+
+#### Checklist do Sistema Vivo
+
+1. A entrada vem da campanha configurada em `app/app/prospecting/_client.tsx` e das mensagens recebidas no turno de entrada.
+2. `lerTriagemDaAbordagem` alimenta a decisão em `inbound-turn.ts`; a decisão alimenta o funil e a fila humana.
+3. A mudança de etapa registra atividade, evento `lead.stage_changed` e auditoria `prospecting.changed`; a passagem usa a rotina de handoff.
+4. A equipe vê o negócio no funil e a conversa encaminhada na Central.
+5. A configuração fica em Prospecção, na campanha em rascunho.
+6. Falhas de classificação encaminham para revisão humana. Falhas de movimentação são registradas e encaminhadas para revisão.
+7. A etapa de qualificados e a etapa de não interessados são escolhidas na campanha.
+8. A IA prepara a apresentação; o handoff entrega o histórico à pessoa. A liberação posterior depende de ação humana.
+9. Uma resposta ambígua interrompe a automação e muda o destino para revisão humana.
+10. O mapa `docs/architecture/prospeccao-nativa.architecture.json` inclui a triagem, a entrada e os destinos.

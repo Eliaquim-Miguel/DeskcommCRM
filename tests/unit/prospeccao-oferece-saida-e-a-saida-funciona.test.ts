@@ -90,7 +90,7 @@ describe("o caminho de envio usa o rodapé — e não o texto cru do modelo", ()
     // de uma bolha posterior ter dado certo (revisão do PR #2680). A cerca
     // procura as quatro pernas, não só a chamada.
     const worker = fs.readFileSync(path.join(RAIZ, "lib/prospecting/worker.ts"), "utf8");
-    expect(worker).toMatch(/splitForSend\(\s*generated\.texto/);
+    expect(worker).toMatch(/splitForSend\(\s*cfg\.modo_abordagem[\s\S]*?:\s*generated\.texto/);
     // A saída continua entrando na 1ª bolha — mas CONDICIONADA à configuração da
     // campanha (`exit_offer`, migration 0705): só no modo `first_message` ela é
     // oferecida já na primeira mensagem. No modo `second_message` quem reserva e
@@ -99,7 +99,7 @@ describe("o caminho de envio usa o rodapé — e não o texto cru do modelo", ()
     expect(
       worker,
       "o envio precisa mandar comSaida(...) na primeira bolha, e só quando exit_offer === \"first_message\"",
-    ).toMatch(/cfg\.exit_offer\s*===\s*"first_message"\)\s*baloes\[0\]\s*=\s*comSaida\(/);
+    ).toMatch(/cfg\.exit_offer\s*===\s*"first_message"\s*&&\s*!cfg\.omitir_saida\s*\)\s*{\s*baloes\[0\]\s*=\s*comSaida\(/);
     expect(worker).toMatch(/body:\s*baloes\[i\]/);
     expect(
       worker.includes("body: generated.texto"),

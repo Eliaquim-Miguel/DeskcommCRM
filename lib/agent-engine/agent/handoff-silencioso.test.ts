@@ -33,7 +33,7 @@ describe("handoff_silencioso", () => {
         conversationId: "33333333-3333-4333-8333-333333333333",
         channelSessionId: "44444444-4444-4444-8444-444444444444",
         jobId: "55555555-5555-4555-8555-555555555555",
-        jobClaim: "claim-1",
+        jobClaim: { worker_id: "claim-1", acquired_at: "2026-01-01T00:00:00.000000Z" },
       },
       {
         motivo: "pediu_humano",

@@ -104,6 +104,15 @@ describe("entradasDaAbordagem — modo `estrategia` (o de sempre)", () => {
     expect(r.instrucao).toBe(instrucaoDeAbordagemFria(INSTRUCAO, QUALIFICACAO, undefined, ESTRATEGIA, false));
   });
 
+  it("saudação com triagem não inclui oferta, auditoria ou rascunho na abertura", () => {
+    const r = entradasDaAbordagem(base({
+      config: { instruction: INSTRUCAO, qualification: QUALIFICACAO, modo_abordagem: "saudacao_e_triagem" },
+    }));
+    expect(r.instrucao).toContain("somente uma saudação");
+    expect(r.instrucao).toContain("Uma única linha");
+    expect(r.dados).toEqual(montarDadosDeAbordagem(DATA, null, null, { soCumprimenta: true, semFichaDigital: false }));
+  });
+
   it("`exit_offer = second_message`: só cumprimenta, sem estratégia, sem Auditoria e sem rascunho", () => {
     const r = entradasDaAbordagem(
       base({ config: { instruction: INSTRUCAO, qualification: QUALIFICACAO, exit_offer: "second_message" } }),

@@ -59,13 +59,15 @@ export interface LugarDoBloco {
 export const LUGAR_DO_BLOCO: Record<IdModuloDaLateral, LugarDoBloco> = {
   contato: { aba: "resumo" },
   anotacoes: { aba: "resumo" },
-  "tags-do-contato": { aba: "resumo" },
+  // As etiquetas do contato E as da conversa, num bloco só (#5212, item 3):
+  // moram na aba Resumo porque é lá que a identidade do cliente já aparece
+  // (Contato, Anotações), e a decisão de produto vale para as duas juntas.
+  tags: { aba: "resumo" },
   // Item 7 da proposta: a carteira sobe para o topo fixo, no seletor compacto.
   carteira: { aba: "resumo", noTopo: true },
 
   anuncio: { aba: "negocio" },
   "perfil-enriquecido": { aba: "negocio" },
-  "tags-da-conversa": { aba: "negocio" },
   demandas: { aba: "negocio" },
   tarefas: { aba: "negocio" },
   followup: { aba: "negocio" },
@@ -75,6 +77,8 @@ export const LUGAR_DO_BLOCO: Record<IdModuloDaLateral, LugarDoBloco> = {
   // proposta lista como bloco próprio da aba Negócio.
   leads: { aba: "negocio" },
   compras: { aba: "negocio" },
+  // A estadia do contato (hotelaria, T7): ao lado das compras e dos pedidos.
+  hospedagem: { aba: "negocio" },
   pedidos: { aba: "negocio" },
 
   atividade: { aba: "atividade" },
