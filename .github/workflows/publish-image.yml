@@ -329,8 +329,11 @@ jobs:
           set -euo pipefail
           # Pelo DIGEST: é exatamente o byte que este job empurrou, não uma tag que
           # outro run pode ter movido entretanto.
+          # O Docker exige o namespace em minúsculas, inclusive em forks cujo
+          # proprietário usa maiúsculas no GitHub.
+          dono="${GITHUB_REPOSITORY_OWNER,,}"
           bash scripts/verifica-build-id.sh \
-            "${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ matrix.name }}@${{ steps.build.outputs.digest }}"
+            "${REGISTRY}/${dono}/${{ matrix.name }}@${{ steps.build.outputs.digest }}"
 
   juntar-manifestos:
     needs: [build-and-push]
