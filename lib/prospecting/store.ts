@@ -1015,6 +1015,18 @@ export async function validateConfig(
     throw new ProspectingError(
       "Escolha duas etapas abertas e diferentes do mesmo funil: entrada e qualificados.",
     );
+  if (config.modo_abordagem === "saudacao_e_triagem") {
+    const destino = config.nao_interessado_stage_id;
+    if (!destino || destino === config.stage_id || destino === config.qualified_stage_id)
+      throw new ProspectingError("Escolha uma etapa distinta para não interessados.");
+    const { rows } = await db.query<{ id: string }>(
+      "select id from crm_stages where organization_id=$1 and pipeline_id=$2 and id=$3 and not is_archived and not is_won and not is_lost",
+      [org, config.pipeline_id, destino],
+    );
+    if (!rows.length) throw new ProspectingError("Escolha uma etapa aberta do mesmo funil para não interessados.");
+    if (config.midia_da_abordagem)
+      throw new ProspectingError("A saudação com triagem não envia mídia na abertura.");
+  }
   return config;
 }
 /**

@@ -134,6 +134,8 @@ export const campaignConfigSchema = z
     pipeline_id: z.string().uuid(),
     stage_id: z.string().uuid(),
     qualified_stage_id: z.string().uuid(),
+    modo_abordagem: z.enum(["direta", "saudacao_e_triagem"]).optional(),
+    nao_interessado_stage_id: z.string().uuid().optional(),
     instruction: z
       .string()
       .trim()

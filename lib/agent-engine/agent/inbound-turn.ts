@@ -1,5 +1,6 @@
 import { contemAssuntoComercialNaSaida, contemAssuntoComercialRestrito, comercialExigeHumano } from '@/lib/escalacao/assunto-comercial';
 import { prospectingConversationContext } from "@/lib/prospecting/context";
+import { lerTriagemDaAbordagem, classificarRespostaDaAbordagem, moverNegocioDaTriagem, proximoPassoDaAbordagem } from "@/lib/prospecting/triagem-abordagem";
 import { setExecutionAgentOperation } from '@/lib/atendimento/fronteira-server';
 import { TIPOS_DE_CASO, TIPOS_DE_CASO_PARA_A_IA } from "@/lib/ai/case-copy";
 import { DEFAULT_CHANNEL_PROVIDER } from '@/lib/channels/capabilities';
@@ -14,7 +15,7 @@ import {
 import { etiquetarProdutoAposEnvio } from './etiqueta-apos-envio';
 import { textosDoClienteNoHistorico } from './pedido-de-audio';
 import { claimOfJob } from '../queue/claim';
-import { currentExecutionBoundary, guardServiceEffect } from '@/lib/atendimento/fronteira-server';
+import { currentExecutionBoundary } from '@/lib/atendimento/fronteira-server';
 /**
  * Loop do agente v0 — handler do job `inbound_turn` (F2-09; blueprint 8.8).
  *
@@ -4079,6 +4080,51 @@ async function executarTurnoDoAgente(
     return; // bot silencia: a confirmação já saiu, e nada mais sai neste turno
   }
 
+  // A resposta à apresentação encerra a participação comercial da IA.
+  const triagemDaAbordagem = !preview && input.conversationId
+    ? await lerTriagemDaAbordagem(pool, tenantId, input.conversationId)
+    : null;
+  if (triagemDaAbordagem && inboundsPendentes.length > 0) {
+    if (inboundsPendentes.some((texto) => ehRespostaDeRobo(texto, openingContext.context.messages))) {
+      runLog.info("prospecção aguardando resposta humana após mensagem automática");
+      return;
+    }
+    const decisaoDaTriagem = await classificarRespostaDaAbordagem(
+      pool, tenantId, leadId, triagemDaAbordagem, inboundsPendentes.join("\n"),
+    );
+    const decisao = proximoPassoDaAbordagem(triagemDaAbordagem.apresentou, decisaoDaTriagem);
+    if (decisao !== "apresentar") {
+      const briefing = montarBriefingDaPassagem({
+        checkpoint: previous, pendentesDoCliente: inboundsPendentes,
+        motivo: { codigo: 'verificacao_manual', texto: 'Revisar interesse na prospecção.' }, idioma: idiomaDaOrg,
+      });
+      if (decisao === "nao_interessado") {
+        await pool.query(
+          "update conversations set bot_silenced_until='infinity', status='closed' where organization_id=$1 and id=$2",
+          [tenantId, input.conversationId],
+        );
+      } else {
+        await performHumanHandoff(pool, { tenantId, leadId, conversationId: input.conversationId }, {
+          reason: decisao === "interessado" ? "interesse_prospeccao" : "revisao_prospeccao",
+          conversationSummary: briefing.body, inboxTitle: decisao === "interessado"
+            ? "Lead interessado na prospecção" : "Revisar resposta da prospecção", log: runLog,
+        });
+      }
+      if (decisao !== "revisao") {
+        const moveu = await moverNegocioDaTriagem(tenantId, triagemDaAbordagem, leadId, decisao);
+        if (!moveu) {
+          runLog.warn("etapa da prospecção não alterada; revisar negócio", { conversation_id: input.conversationId });
+          if (decisao === "nao_interessado")
+            await performHumanHandoff(pool, { tenantId, leadId, conversationId: input.conversationId }, {
+              reason: "revisao_etapa_prospeccao", conversationSummary: briefing.body, log: runLog,
+            });
+        }
+      }
+      runLog.info("triagem da prospecção concluída", { decisao, conversation_id: input.conversationId });
+      return;
+    }
+  }
+
   // O PÚBLICO DO AGENTE (#3722) — a segunda régua de ENTRADA, ao lado do
   // filtro de palavra-chave e pelo mesmo motivo: ela decide se o MODELO entra,
   // nunca se a pessoa é ouvida. As detecções determinísticas acima (pedido de
@@ -4584,7 +4630,7 @@ async function executarTurnoDoAgente(
   // A21: na rede com limite próprio o turno manda UM texto e, depois dele, até
   // `politicaDoCanal.fotosPorTurnoDaIa` fotos sem legenda — o teto físico do turno é a soma, e o do TEXTO
   // (o que `send_message` confere) é 1, para o modelo não gastar as respostas da janela.
-  const { maxSendsPerTurn, maxTextosPorTurno } = tetosDeEnvioDoTurno(
+  const { maxSendsPerTurn: tetoNormalDeEnvios, maxTextosPorTurno: tetoNormalDeTextos } = tetosDeEnvioDoTurno(
     politicaDoCanal,
     deps.knobs.maxSendsPerTurn ?? DEFAULT_MAX_SENDS_PER_TURN,
   );
@@ -4743,6 +4789,8 @@ async function executarTurnoDoAgente(
   // pausa antes da 1ª bolha (`esperarComoHumano`) e para o jitter entre bolhas
   // (`throttle_ms + jitter_max_ms`). Sem linha em channel_knobs caem nos defaults
   // de defaults.ts — que espelham os valores históricos (regressão zero).
+  const maxSendsPerTurn = triagemDaAbordagem ? 1 : tetoNormalDeEnvios;
+  const maxTextosPorTurno = triagemDaAbordagem ? 1 : tetoNormalDeTextos;
   const pacingDoTurno = !preview
     ? await loadChannelKnobs(pool, tenantId, input.channelSessionId, runLog)
     : null;
@@ -6014,9 +6062,9 @@ async function executarTurnoDoAgente(
                         : {}),
                       enviarFoto: (foto, legenda) => enviar(legenda, foto).then(marcarFoto),
                       enviarTexto: (texto) =>
-                        enviarVoz(texto, seqDoEnvio) ??
+                        (triagemDaAbordagem ? null : enviarVoz(texto, seqDoEnvio)) ??
                         sendInBubbles(texto, {
-                          enabled: agentConfig?.splitMessages ?? false,
+                          enabled: !triagemDaAbordagem && (agentConfig?.splitMessages ?? false),
                           maxChars: agentConfig?.splitMaxChars ?? 600,
                           // O teto do turno vale para as bolhas: o que passa dele vai
                           // junto na última.
@@ -7275,6 +7323,12 @@ async function executarTurnoDoAgente(
     // A callback de contexto da prévia é SÍNCRONA: sem esperar aqui, a consulta que o contato
     // JÁ tem ainda não foi lida quando o gate de horário confere, e lembrá-la vira veto falso.
     if (preview) await leituraDosCompromissos;
+    // Nesta campanha, a primeira resposta comercial só pode enviar uma apresentação.
+    if (triagemDaAbordagem) {
+      for (const nome of Object.keys(rawTools)) {
+        if (nome !== "send_message") delete rawTools[nome];
+      }
+    }
     const previewTools =
       preview && previewContext
         ? applyPreviewPolicy(
@@ -7650,7 +7704,7 @@ async function executarTurnoDoAgente(
     // Sufixos por-lead (situacionais, voláteis — depois do prefixo cacheável F2-17): corpos de
     // skill casadas (F3-09) + hint do classificador (F3-11) + instrução de split (F4-xx, quando
     // split_messages está on — Onda 4). Vazios são omitidos.
-    const splitHint = instrucaoDeBolhas(agentConfig?.splitMessages ?? false);
+    const splitHint = instrucaoDeBolhas(!triagemDaAbordagem && (agentConfig?.splitMessages ?? false));
     // Spec 15: o `case_id` real do caso 'awaiting_lead' desta conversa, se houver — sem
     // isso o modelo nunca consegue chamar provide_case_update quando o lead simplesmente
     // responde (o caminho comum; case_reply_turn só cobre a AÇÃO do humano). Sufixo

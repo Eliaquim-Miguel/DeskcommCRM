@@ -104,6 +104,7 @@ import {
 } from './followup-flow-classify';
 import { consultarJevNoFollowup } from '@/lib/ai/decisao/followup';
 import { enviarComSaidaConfiguravel } from "@/lib/prospecting/saida-configuravel";
+import { lerTriagemDaAbordagem } from "@/lib/prospecting/triagem-abordagem";
 import { redacaoQuePassaNaJanela } from "@/lib/followup/variacoes-do-passo";
 import { loadRecentCopies, loadSpinningKnobs } from "../spinning/store";
 import { chaveDaCopia } from "../spinning/chave-da-copia";
@@ -474,6 +475,12 @@ export function createFollowupTurnHandler(deps: FollowupTurnDeps) {
        where c.organization_id=$1 and c.id=$2 and c.contact_id=$3`,
       [tenantId, boundary!.conversation_id, leadId]);
     if (!targetRows[0]) throw new Error('conversa de origem indisponível');
+    if (await lerTriagemDaAbordagem(pool, tenantId, boundary!.conversation_id)) {
+      if (payload.followup_enrollment_id !== undefined && payload.purpose === 'send_message')
+        await pool.query('select public.fn_followup_turno_descartado($1, $2)', [tenantId, job.id]);
+      deps.log?.info("follow-up de prospecção com triagem descartado", { conversation_id: boundary!.conversation_id });
+      return;
+    }
     if (targetRows[0].archived_at) throw new Error('canal arquivado');
     // Canal DESATIVADO (#2329): consumir SEM ERRO, em vez de `throw`.
     //

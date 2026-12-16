@@ -28,6 +28,9 @@ export async function prospectingConversationContext(
   if (!parsed.success) return "";
   const c = parsed.data;
   const linha = rows[0];
+  if (c.modo_abordagem === "saudacao_e_triagem") {
+    return `\n\nEsta é a primeira resposta à saudação de uma campanha. Apresente-se, explique com transparência o motivo do contato e faça UMA apresentação comercial curta conforme a instrução do operador: ${c.instruction}. Termine perguntando se a pessoa quer receber a proposta. Escreva uma única mensagem, em uma linha, e envie uma única vez. Não negocie, não envie a proposta e não faça outras perguntas. A próxima resposta será classificada pelo CRM e encaminhada à equipe. Se a pessoa recusou ou pediu para parar, respeite a recusa.`;
+  }
   let fraseSaida = "";
   // Nos modos atrasados, enquanto a saída ainda não foi oferecida, a abertura
   // não é comercial: só cumprimente e confirme o contato. A instrução de saída

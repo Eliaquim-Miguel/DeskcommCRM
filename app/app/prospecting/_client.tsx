@@ -170,6 +170,7 @@ const emptyConfig: CampaignConfig = {
   pipeline_id: "",
   stage_id: "",
   qualified_stage_id: "",
+  modo_abordagem: "direta",
   instruction: "",
   qualification: "",
   ofertas: ["site"],
@@ -2465,6 +2466,31 @@ export function ProspectingClient() {
                                   </div>
                                 ))}
                               </div>
+                              <div className="space-y-2">
+                                <Label htmlFor="prospecting-modo">{t("Estratégia de abordagem")}</Label>
+                                <select id="prospecting-modo" className={selectClass}
+                                  value={config.modo_abordagem ?? "direta"}
+                                  onChange={(e) => {
+                                    const modo = e.target.value as CampaignConfig["modo_abordagem"];
+                                    setConfig((anterior) => ({ ...anterior, modo_abordagem: modo,
+                                      ...(modo === "saudacao_e_triagem" ? { exit_offer: "second_message" as const } : {}) }));
+                                  }}>
+                                  <option value="direta">{t("Abordagem comercial direta")}</option>
+                                  <option value="saudacao_e_triagem">{t("Saudação, apresentação e triagem")}</option>
+                                </select>
+                                {config.modo_abordagem === "saudacao_e_triagem" && <>
+                                  <p className="text-sm text-muted-foreground">{t("A IA envia uma saudação, aguarda a resposta e apresenta a oferta uma vez. A resposta à oferta é classificada e a IA encerra sua participação.")}</p>
+                                  <Label htmlFor="prospecting-nao-interessado">{t("Etapa de não interessados")}</Label>
+                                  <select id="prospecting-nao-interessado" required className={selectClass}
+                                    value={config.nao_interessado_stage_id ?? ""}
+                                    onChange={(e) => update("nao_interessado_stage_id", e.target.value)}>
+                                    <option value="">{t("Escolha a etapa")}</option>
+                                    {data?.stages.filter((s) => s.pipeline_id === funil && s.id !== config.stage_id && s.id !== config.qualified_stage_id).map((s) =>
+                                      <option key={s.id} value={s.id}>{s.name}</option>)}
+                                  </select>
+                                  <p className="text-xs text-muted-foreground">{t("A etapa de qualificados acima recebe os interessados. Respostas ambíguas vão para revisão humana.")}</p>
+                                </>}
+                              </div>
                               <div>
                                 <Label htmlFor="prospecting-instruction">
                                   {t("O que a IA deve oferecer e como iniciar")}
@@ -2773,7 +2799,8 @@ export function ProspectingClient() {
                               <input
                                 type="radio"
                                 name="prospecting-exit-offer"
-                                checked={(config.exit_offer ?? "first_message") === "first_message"}
+                                checked={config.modo_abordagem !== "saudacao_e_triagem" && (config.exit_offer ?? "first_message") === "first_message"}
+                                disabled={config.modo_abordagem === "saudacao_e_triagem"}
                                 onChange={() => update("exit_offer", "first_message")}
                                 className="mt-1"
                               />
@@ -2790,7 +2817,8 @@ export function ProspectingClient() {
                               <input
                                 type="radio"
                                 name="prospecting-exit-offer"
-                                checked={(config.exit_offer ?? "first_message") === "second_message"}
+                                checked={config.modo_abordagem === "saudacao_e_triagem" || (config.exit_offer ?? "first_message") === "second_message"}
+                                disabled={config.modo_abordagem === "saudacao_e_triagem"}
                                 onChange={() => update("exit_offer", "second_message")}
                                 className="mt-1"
                               />

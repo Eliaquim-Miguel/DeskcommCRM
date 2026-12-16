@@ -493,6 +493,8 @@ export async function sendNextCandidate(
         422,
         "candidato",
       );
+    if (cfg.modo_abordagem === "saudacao_e_triagem" && generated.texto.length > 240)
+      throw new ProspectingError("A saudação gerada excedeu 240 caracteres. Revise a abordagem.", 422, "candidato");
     await assertProspectingDelivery(admin, guard);
     const authorization = await autorizarContatoParaIA(admin, {
       organizationId: c.organization_id,
@@ -578,8 +580,8 @@ export async function sendNextCandidate(
       ? Math.min(agent.split_max_chars ?? 600, Math.max(80, TETO_DE_LEGENDA - folgaDaSaida))
       : (agent.split_max_chars ?? 600);
     const baloes = splitForSend(
-      generated.texto,
-      comMidia ? true : (agent.split_messages ?? false),
+      cfg.modo_abordagem === "saudacao_e_triagem" ? generated.texto.replace(/\s*\n\s*/g, " ").trim() : generated.texto,
+      cfg.modo_abordagem === "saudacao_e_triagem" ? false : comMidia ? true : (agent.split_messages ?? false),
       tetoDaBolha,
       TETO_DE_BOLHAS_DA_ABORDAGEM,
     );
@@ -600,7 +602,7 @@ export async function sendNextCandidate(
     // vazio cai na frase padrão de sempre, e texto sem a palavra que o detector
     // reconhece é trocado pelo padrão em `rodape-de-saida.ts` — a saída não pode
     // depender da redação ter dado certo.
-    if (cfg.exit_offer === "first_message" && !cfg.omitir_saida) {
+    if (cfg.modo_abordagem !== "saudacao_e_triagem" && cfg.exit_offer === "first_message" && !cfg.omitir_saida) {
       baloes[0] = comSaida(baloes[0]!, locale, cfg.texto_da_saida);
     }
     // A MÍDIA VAI JUNTO DA PRIMEIRA BOLHA — e é a MESMA mensagem física, não uma
@@ -771,7 +773,7 @@ export async function sendNextCandidate(
     // `second_message` ela nunca receberia a saída. O que não saiu fica na
     // conversa (a bolha marcada `failed`) e na trilha (`bubbles_sent`).
     const abordou = entregues > 0;
-    const ehPrimeira = cfg.exit_offer === "first_message";
+    const ehPrimeira = cfg.modo_abordagem !== "saudacao_e_triagem" && cfg.exit_offer === "first_message";
     await db.query(
       `update prospecting_candidates set status=$3,
         automatic_sends = case when $3 = 'sent' then 1 else automatic_sends end,

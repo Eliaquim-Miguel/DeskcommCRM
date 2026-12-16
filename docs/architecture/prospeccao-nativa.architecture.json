@@ -179,6 +179,13 @@
       "col": 6,
       "type": "component",
       "label": "Aba Diagnóstico da ficha: selo Escrito pela IA; a equipe edita e assina"
+    },
+    {
+      "id": "triagem-abordagem",
+      "lane": "app",
+      "col": 10,
+      "type": "component",
+      "label": "Triagem da resposta e passagem humana"
     }
   ],
   "edges": [
@@ -376,6 +383,21 @@
       "from": "diagnosis-tab",
       "to": "diagnosis-tool",
       "label": "laço: o que a equipe assinou a IA não sobrescreve; auditoria contact.diagnosis_saved"
+    },
+    {
+      "from": "inbound-turn",
+      "to": "triagem-abordagem",
+      "label": "classifica a resposta à apresentação quando a campanha usa saudação e triagem"
+    },
+    {
+      "from": "triagem-abordagem",
+      "to": "qualification",
+      "label": "move o negócio para a etapa configurada e encerra a participação da IA"
+    },
+    {
+      "from": "triagem-abordagem",
+      "to": "inbox",
+      "label": "encaminha interessados e respostas inconclusivas à equipe"
     }
   ]
 }

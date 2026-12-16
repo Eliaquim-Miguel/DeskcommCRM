@@ -206,3 +206,31 @@ segue o processo próprio desse provedor.
 O export de dados do contato inclui a origem, os dados coletados e o estado da
 abordagem dos candidatos vinculados a ele, com o mesmo escopo da anonimização.
 Não inclui tokens de supressão nem autorizações internas de envio.
+
+### Saudação, apresentação e triagem
+
+Na configuração de uma campanha nova, escolha **Saudação, apresentação e triagem**.
+Selecione uma etapa aberta do mesmo funil para não interessados, diferente das
+etapas inicial e de qualificados. A IA gera uma saudação em um balão e aguarda a
+resposta. Depois envia uma apresentação comercial em um balão. Ao receber a
+resposta à apresentação, o CRM classifica o interesse e encerra o atendimento
+automático dessa conversa. Interessados vão para a etapa de qualificados e para
+a fila humana. Recusas vão para a etapa escolhida e a conversa é encerrada.
+Respostas inconclusivas ou falhas de classificação vão para revisão humana.
+Mensagens automáticas reconhecidas mantêm a conversa aguardando. O modo não
+envia retomadas automáticas de follow-up. A opção de descadastro continua sendo
+respeitada. A classificação depende do modelo e pode precisar de revisão.
+A campanha direta continua sendo o padrão.
+
+#### Checklist do Sistema Vivo
+
+1. A entrada vem da campanha configurada em `app/app/prospecting/_client.tsx` e das mensagens recebidas no turno de entrada.
+2. `lerTriagemDaAbordagem` alimenta a decisão em `inbound-turn.ts`; a decisão alimenta o funil e a fila humana.
+3. A mudança de etapa registra atividade, evento `lead.stage_changed` e auditoria `prospecting.changed`; a passagem usa a rotina de handoff.
+4. A equipe vê o negócio no funil e a conversa encaminhada na Central.
+5. A configuração fica em Prospecção, na campanha em rascunho.
+6. Falhas de classificação encaminham para revisão humana. Falhas de movimentação são registradas e encaminhadas para revisão.
+7. A etapa de qualificados e a etapa de não interessados são escolhidas na campanha.
+8. A IA prepara a apresentação; o handoff entrega o histórico à pessoa. A liberação posterior depende de ação humana.
+9. Uma resposta ambígua interrompe a automação e muda o destino para revisão humana.
+10. O mapa `docs/architecture/prospeccao-nativa.architecture.json` inclui a triagem, a entrada e os destinos.

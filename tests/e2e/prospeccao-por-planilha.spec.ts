@@ -141,5 +141,13 @@ test.describe("Prospecção a partir da própria planilha (spec 30)", () => {
 
     fs.mkdirSync(EVIDENCIA, { recursive: true });
     await page.screenshot({ path: path.join(EVIDENCIA, "importacao-da-planilha.png"), fullPage: true });
+
+    await page.getByRole("button", { name: "Usar agente existente / configurar manualmente" }).click();
+    await expect(page.locator("#prospecting-modo")).toHaveValue("direta");
+    await page.locator("#prospecting-modo").selectOption("saudacao_e_triagem");
+    await expect(page.getByLabel("Etapa de não interessados")).toBeVisible();
+    await expect(page.getByText("A IA envia uma saudação, aguarda a resposta e apresenta a oferta uma vez.", { exact: false })).toBeVisible();
+    await page.screenshot({ path: path.join(EVIDENCIA, "saudacao-e-triagem.png"), fullPage: true });
+
   });
 });
