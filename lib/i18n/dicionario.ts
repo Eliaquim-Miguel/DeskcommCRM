@@ -60,6 +60,9 @@ import { TEXTOS_PAREAMENTO_DE_VOZ } from "./pareamento-de-voz";
 type Traducoes = Record<string, Partial<Record<Exclude<Idioma, "pt-BR">, string>>>;
 
 export const DICIONARIO: Traducoes = {
+  "Classificar resposta da prospecção": { es: "Clasificar respuesta de prospección", en: "Classify prospecting response" },
+  "Identifica interesse, recusa ou necessidade de revisão após a abordagem.": { es: "Identifica interés, rechazo o necesidad de revisión tras el contacto.", en: "Identifies interest, refusal or the need for review after outreach." },
+  "A equipe precisa revisar a resposta para decidir o próximo passo da prospecção.": { es: "El equipo debe revisar la respuesta para decidir el siguiente paso de la prospección.", en: "The team needs to review the response to decide the next outreach step." },
   "Passagem silenciosa ativada — o cliente não receberá aviso ao transferir para humano.": { es: "Transferencia silenciosa activada: el cliente no recibirá ningún aviso al transferir a una persona." },
   "Passagem silenciosa desativada — o cliente voltará a receber o aviso de passagem.": { es: "Transferencia silenciosa desactivada: el cliente volverá a recibir el aviso de transferencia." },
   "Passagem silenciosa (não enviar aviso ao cliente)": { es: "Transferencia silenciosa (no enviar aviso al cliente)" },
