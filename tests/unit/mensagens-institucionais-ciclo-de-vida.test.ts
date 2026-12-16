@@ -490,7 +490,7 @@ describe("Ciclo de vida institucional (PR 02)", () => {
       { workerId: "w-1" },
     );
 
-    const sqlMensagens = queries.find((q) => q.includes("from messages"));
+    const sqlMensagens = queries.find((q) => q.includes("select direction, sent_via, type, body") && q.includes("from messages"));
     expect(sqlMensagens).toBeDefined();
     expect(sqlMensagens).toContain("coalesce(metadata->>'dispatch_mode', '') <> 'institutional'");
   });
