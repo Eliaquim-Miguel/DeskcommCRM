@@ -229,7 +229,7 @@ describe("instrucaoDeBolhas", () => {
 
   it("o turno usa esta instrução, e não um texto próprio", () => {
     const turno = readFileSync("lib/agent-engine/agent/inbound-turn.ts", "utf8");
-    expect(turno).toMatch(/instrucaoDeBolhas\(agentConfig\?\.splitMessages/);
+    expect(turno).toMatch(/instrucaoDeBolhas\(!triagemDaAbordagem\s*&&\s*\(agentConfig\?\.splitMessages/);
     expect(turno).not.toMatch(/Prefira várias mensagens curtas/);
   });
 });

@@ -60,6 +60,17 @@ import { TEXTOS_PAREAMENTO_DE_VOZ } from "./pareamento-de-voz";
 type Traducoes = Record<string, Partial<Record<Exclude<Idioma, "pt-BR">, string>>>;
 
 export const DICIONARIO: Traducoes = {
+  "Passagem silenciosa ativada — o cliente não receberá aviso ao transferir para humano.": { es: "Transferencia silenciosa activada: el cliente no recibirá ningún aviso al transferir a una persona." },
+  "Passagem silenciosa desativada — o cliente voltará a receber o aviso de passagem.": { es: "Transferencia silenciosa desactivada: el cliente volverá a recibir el aviso de transferencia." },
+  "Passagem silenciosa (não enviar aviso ao cliente)": { es: "Transferencia silenciosa (no enviar aviso al cliente)" },
+  "Move para a fila humana, pausa a IA e gera o resumo interno sem enviar nenhuma mensagem ao cliente.": { es: "Mueve a la cola humana, pausa la IA y genera el resumen interno sin enviar mensajes al cliente." },
+  "Abordagem comercial direta": { es: "Abordaje comercial directo" },
+  "Saudação, apresentação e triagem": { es: "Saludo, presentación y clasificación" },
+  "A IA envia uma saudação, aguarda a resposta e apresenta a oferta uma vez. A resposta à oferta é classificada e a IA encerra sua participação.": { es: "La IA envía un saludo, espera la respuesta y presenta la oferta una vez. Se clasifica la respuesta a la oferta y la IA termina su participación." },
+  "Etapa de não interessados": { es: "Etapa de no interesados" },
+  "A etapa de qualificados acima recebe os interessados. Respostas ambíguas vão para revisão humana.": { es: "La etapa de cualificados anterior recibe a los interesados. Las respuestas ambiguas pasan a revisión humana." },
+  "Não enviar aviso automático de descadastro (PARAR/BAJA)": { es: "No enviar aviso automático de baja (PARAR/BAJA)" },
+  "Envia apenas a mensagem natural, sem o rodapé automático. Quem responder pedindo para parar continua sendo bloqueado.": { es: "Envía solo el mensaje natural, sin el pie automático. Quien responda pidiendo que se detengan los mensajes seguirá bloqueado." },
   "Consultar indicadores com assistente": { es: "Consultar indicadores con el asistente", en: "Consult indicators with the assistant" },
   "Explica oportunidades e números consultados na organização, sem alterar registros.": { es: "Explica oportunidades y cifras de la organización sin modificar registros.", en: "Explains opportunities and figures from the company’s records." },
   "O assistente avisa que não conseguiu consultar os indicadores da empresa.": { es: "El asistente avisa que no pudo consultar los indicadores de la empresa.", en: "The assistant reports that it could not consult company indicators." },
